@@ -1,51 +1,51 @@
 # ⚡ Analyse et Prédiction des Infrastructures de Recharge (IRVE)
 
-Projet complet de **Big Data, Machine Learning et Développement Web** réalisé dans le cadre du cycle ingénieur à l'ISEN Nantes. L'objectif est d'exploiter les données publiques françaises des bornes de recharge pour véhicules électriques (data.gouv.fr) afin d'analyser le déploiement territorial et de prédire les caractéristiques des stations.
+Projet complet de **Big Data, Machine Learning et Développement Web** réalisé dans le cadre du cycle ingénieur à l'ISEN Nantes. Ce dépôt réunit les trois briques d'une chaîne de traitement de données complète, depuis le nettoyage des données brutes sous R jusqu'à leur exploitation dans une application web interactive.
 
 ---
 
-## 🎯 Objectifs du projet
+## 🔄 Architecture et Flux du Projet (Pipeline)
 
-1. **Traitement & Nettoyage (Big Data) :** Fiabilisation d'une base brute de **182 000 points de charge** (52 variables) pour en extraire un jeu de données qualitatif.
-2. **Analyse Statistique & Cartographie :** Exploration des corrélations (puissance, tarification, implantation) et visualisation de la densité territoriale.
-3. **Modélisation Prédictive (IA) :** Prédiction des catégories de tarifs, du type d'implantation et des paliers de puissance nominale.
-4. **Application Web Full-Stack :** Intégration des visualisations et des modèles dans une interface web interactive connectée à une base SQL.
+Le projet s'articule en **trois étapes séquentielles** :
+
+1. **Étape 1 — Big Data & Statistiques (`1_BigData_R/`) :**
+   * Importation de la base brute nationale des bornes de recharge (182 000 lignes, 52 variables) sous **RStudio**.
+   * Nettoyage, normalisation des tarifs par Regex, gestion des valeurs aberrantes et analyses statistiques (Spearman, ANOVA, Chi-deux).
+   * **Livrable :** Exportation du jeu de données propre et fiabilisé (`export_IA.csv`).
+
+2. **Étape 2 — Intelligence Artificielle (`2_MachineLearning_Python/`) :**
+   * Exploitation du fichier `export_IA.csv` en **Python** pour répondre à 4 besoins clients distincts : cartographie interactive, clustering géographique (K-Means) et modèles de classification prédictive (Random Forest).
+   * **Livrable :** Entraînement et exportation des modèles sérialisés (`.pkl`) et des préprocesseurs associés.
+
+3. **Étape 3 — Application Web Full-Stack (`3_Application_Web/`) :**
+   * Intégration des données nettoyées dans une base relationnelle SQL (`import_mcd.php`).
+   * Création d'une interface web interactive permettant de visualiser les statistiques et de lancer des prédictions en direct via des API **PHP** appelant les modèles **Python** générés à l'étape 2.
 
 ---
 
 ## 🛠️ Stack Technique
 
-* **Langages :** Python, R, SQL, HTML5 / CSS3, JavaScript
-* **Data Science & ML :** Scikit-Learn, Pandas, NumPy, GridSearchCV, SMOTE
-* **Visualisation & Cartographie :** Plotly, Folium, Matplotlib / Seaborn
-* **Base de données & Outils :** PostgreSQL, Git / GitHub
+* **Big Data & Statistiques :** R, RStudio (tidyverse, ggplot2, leaflet)
+* **Machine Learning & Data Science :** Python, Scikit-Learn, Pandas, NumPy, Plotly, Folium
+* **Web & Base de données :** PHP, HTML5 / CSS3, JavaScript, SQL (PostgreSQL / MySQL)
+* **Outils :** Git / GitHub
 
 ---
 
-## 📊 Méthodologie & Résultats Clés
+## 📊 Résultats Clés des Modèles
 
-### 1. Nettoyage et Préparation des Données
-* Standardisation des variables booléennes et suppression des doublons sur la clé unique `id_pdc_itinerance`.
-* Extraction et normalisation des tarifs en `€/kWh` via expressions régulières (**Regex**), réparation d'encodages corrompus et harmonisation HT/TTC.
-* Filtrage des valeurs aberrantes sur la puissance nominale (`> 0 kW` jusqu'au 99e percentile).
-
-### 2. Analyses Statistiques & Clustering Spatial
-* **Tests d'hypothèses :** Corrélation de Spearman entre puissance et tarif ($r = 0.327, p < 2.2 \times 10^{-16}$), ANOVA sur le nombre de points de charge par implantation ($F = 746.4$), et test du Chi-deux sur les politiques tarifaires.
-* **Segmentation géographique (K-Means) :** Découpage optimal du territoire français en **5 clusters spatiaux** (validé par un score de Silhouette de `0.51`).
-
-### 3. Modèles de Machine Learning
-* **Prédiction de la catégorie de tarif (Régression Logistique) :** Découpage par quantiles atteignant une **Accuracy de 95,4 %** (Kappa = `0.93`).
-* **Prédiction du type d'implantation (Random Forest) :** Sélection des 10 meilleures variables par **Information Mutuelle**, permettant de passer d'un F1-score de `0.42` à **`0.90`** (le rééquilibrage SMOTE ayant été écarté après comparaison des matrices de confusion).
-* **Prédiction de la puissance nominale (Classification par macro-classes) :** Pivot d'une régression continue (inadaptée aux paliers industriels) vers une classification en **4 macro-classes d'usage** (*Lente, Accélérée, Rapide, Ultra-Rapide*), atteignant **87,3 % d'Accuracy** (F1-macro = `0.83`).
+* **Clustering Spatial (Besoin 2) :** Segmentation du territoire français en **5 clusters géographiques** via K-Means (score de Silhouette de `0.51`).
+* **Prédiction du Type d'Implantation (Besoin 3) :** Sélection des 10 meilleures variables par **Information Mutuelle** couplée à un **Random Forest**, atteignant un **F1-score de `0.90`**.
+* **Prédiction de la Puissance Nominale (Besoin 4) :** Regroupement des 13 paliers industriels en **4 macro-classes d'usage** (*Lente, Accélérée, Rapide, Ultra-Rapide*), permettant d'atteindre **87,3 % d'Accuracy** (F1-macro = `0.83`).
 
 ---
 
 ## 📁 Structure du dépôt
 
 ```text
-├── data/               # Échantillons de données nettoyées (format CSV)
-├── notebooks/          # Notebooks d'exploration, statistiques et entraînement ML
-├── src/                # Scripts Python de prétraitement et modèles sauvegardés
-├── web/                # Code source de l'application web (Front-end & Back-end)
-├── docs/               # Rapports détaillés Big Data et Intelligence Artificielle (PDF)
-└── requirements.txt    # Dépendances Python du projet
+├── 1_BigData_R/                  # Scripts RStudio : nettoyage, statistiques et génération de export_IA.csv
+├── 2_MachineLearning_Python/     # Notebooks et scripts Python générant les modèles (.pkl) par besoin client
+├── 3_Application_Web/            # Site web complet (Front-end, API PHP, scripts d'inférence Python et MCD)
+├── docs/                         # Rapports détaillés (Big Data & IA), slides de présentation et maquettes
+├── .gitignore                    # Exclusion des fichiers volumineux (.csv bruts et modèles .pkl)
+└── README.md
